@@ -72,6 +72,24 @@ npm install
 npm start        # أو: npx electron .
 ```
 
+### كتثبيت أداة في النظام (مستحسن)
+
+بعد `npm install` مرّة واحدة، شغّل الأمر ليعمل من أي مكان:
+
+```bash
+npm link         # يضع أمر `araterm` في PATH النظام
+```
+
+الآن في **أي cmd أو PowerShell** اكتب:
+
+```cmd
+araterm              :: يفتح araterm في المجلد الحالي
+araterm D:\projects :: أو أي مجلد آخر
+```
+
+أو ثبّت نسخة الويندوز (`Setup.exe` من [Releases](https://github.com/shadow1t/araterm/releases)):
+المثبت يضع اختصارًا في قائمة ابدأ، ويضيف `araterm` إلى PATH، ويضيف قائمة سياق "افتح في araterm هنا" بالزر الأيمن في أي مجلد.
+
 المتطلبات: Node.js ≥ 18 + ويندوز 10+ (ConPTY) أو macOS أو لينكس.
 في ويندوز قد يحتاج `node-pty` أدوات بناء Visual Studio Build Tools إن لم تنزل
 نسخته المجمعة مسبقًا (npm يفعل ذلك تلقائيًا غالبًا).
@@ -85,9 +103,11 @@ npm start        # أو: npx electron .
 - [ ] v0.3: تبويبات + خطوط قابلة للضبط + توافق TUI (vim/htop) — وضع "BiDi خام"
 - [ ] v0.4: إعدادات (ثيمات، خط، صدفة افتراضية — PowerShell بدل cmd) + حفظ الجلسة
 - [ ] v0.5: بناء لينكس (AppImage/deb) في نفس الـ CI + حزمة snap
+- [x] **أمر `araterm` من أي تيرمنال** — `npm link` يضع الأمر في PATH،
+  والمثبت يضيف PATH + قائمة سياق "افتح في araterm هنا"؛
+  والصدفة تفتح في المجلد الذي أُطلق منه الأمر
 - [ ] v1.0: **التيرمنال الافتراضي لويندوز 11** (تسجيل delegation كWezTerm) —
-  أي طرفية تفتحها من أي مكان تفتح داخل araterم + قائمة سياق "افتح araterم هنا"
-
+  أي طرفية تفتحها من أي مكان تفتح داخل araterm
 ## لماذا هذا المشروع؟
 
 لأن Windows Terminal لا يطبق BiDi حتى اليوم، وkitty كذلك، ومستخدم العربية

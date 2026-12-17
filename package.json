@@ -4,6 +4,9 @@
   "description": "Arabic-first terminal emulator — typed and program-output Arabic both render correctly, powered by the arafix engine. Electron + node-pty + @xterm/headless.",
   "main": "main.js",
   "type": "module",
+  "bin": {
+    "araterm": "bin/araterm.js"
+  },
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/painter.test.mjs tests/structure.test.mjs",
@@ -39,6 +42,7 @@
     "files": [
       "main.js",
       "preload.cjs",
+      "bin/**",
       "core/**",
       "renderer/**"
     ],
@@ -55,7 +59,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "araterm"
+      "shortcutName": "araterm",
+      "include": "build/nsis/custom.nsh"
     },
     "npmRebuild": false
   },

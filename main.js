@@ -199,11 +199,32 @@ function createWindow() {
   win.webContents.on('unresponsive', () => dbg('RENDER UNSRESPONSIVE'));
 }
 
+/**
+ * تحديد مجلد انطلاق الصدفة:
+ *  1. أول معطاء في argv يكون مجلدًا موجودًا (مثل "افتح araterm هنا" أو `araterm D:\work`)
+ *  2. وإلا مجلد العمل الحالي (process.cwd) — عند فتحه من cmd/pwsh في أي مجلد
+ *  3. وإلا المجلد الرئيسي — مثل اختصار قائمة ابدأ (cwd = System32)
+ */
+function resolveStartDir() {
+  const args = process.defaultApp ? process.argv.slice(2) : process.argv.slice(1);
+  for (const a of args) {
+    if (!a || a.startsWith('-')) continue;
+    try {
+      const p = path.resolve(a);
+      if (fs.statSync(p).isDirectory()) return p;
+    } catch { /* معطاء غير صالح — نتجاهله */ }
+  }
+  const cwd = process.cwd();
+  if (cwd && fs.existsSync(cwd) && !/system32/i.test(cwd)) return cwd;
+  return os.homedir();
+}
+
 function spawnShell() {
   const isWin = process.platform === 'win32';
   const shell = isWin
     ? process.env.COMSPEC || 'cmd.exe'
     : process.env.SHELL || '/bin/bash';
+  const startDir = resolveStartDir();
   const env = {
     ...process.env,
     TERM: 'xterm-256color',
@@ -216,13 +237,13 @@ function spawnShell() {
     cols: COLS, rows: ROWS, scrollback: 5000,
     allowProposedApi: true,
   });
-  dbg(`spawn shell=${shell} cwd=${os.homedir()} node=${process.version} electron=${process.versions.electron}`);
+  dbg(`spawn shell=${shell} cwd=${startDir} node=${process.version} electron=${process.versions.electron}`);
   try {
     ptyProc = spawn(shell, [], {
       name: 'xterm-256color',
       cols: COLS,
       rows: ROWS,
-      cwd: os.homedir(),
+      cwd: startDir,
       env,
     });
   } catch (err) {

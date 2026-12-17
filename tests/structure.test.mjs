@@ -31,6 +31,22 @@ test('preload.cjs كود CommonJS صرف (لا import/export علوي)', () => {
   assert.match(src, /require\('electron'\)/, 'يجب أن يستخدم require()');
 });
 
+test('bin/araterm.js موجود ومعرّف في package.json — أمر araterm بعد التثبيت', () => {
+  assert.ok(pkg.bin && pkg.bin.araterm, 'package.json يجب أن يعرّف bin.araterm');
+  const binPath = path.join(root, pkg.bin.araterm);
+  assert.ok(existsSync(binPath), `ملف الأمر ${pkg.bin.araterm} غير موجود`);
+  const binSrc = readFileSync(binPath, 'utf8');
+  assert.match(binSrc, /^#!\/usr\/bin\/env node/, 'ملف الأمر يجب أن يبدأ بـ shebang');
+  assert.match(binSrc, /spawn\(/, 'ملف الأمر يجب أن يطلق عملية Electron');
+});
+
+test('main.js يحدد مجلد انطلاق الصدفة من المعاملات أو cwd', () => {
+  const mainSrc = readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.match(mainSrc, /function resolveStartDir\(/, 'main.js يجب أن يحوي resolveStartDir');
+  assert.match(mainSrc, /process\.cwd\(\)/, 'resolveStartDir يجب أن يستخدم process.cwd() كخيار ثانٍ');
+  assert.match(mainSrc, /cwd:\s*startDir/, 'الـ pty يجب أن ينطلق في startDir لا في homedir دائمًا');
+});
+
 test('main.js يمسك بملف ESM (type:module أو امتداد .mjs)', () => {
   const isEsm = pkg.type === 'module' || /main.*\.mjs/.test(pkg.main || '');
   const mainSrc = readFileSync(path.join(root, 'main.js'), 'utf8');
