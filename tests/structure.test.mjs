@@ -70,6 +70,19 @@ test('bin/araterm.js يدعم --set-default-terminal و --unset-default-terminal
   assert.match(binSrc, /xdg-terminal-exec/, 'bin يجب أن يكتب xdg-terminal-exec على لينكس');
 });
 
+test('win32/bidi-hook: مصدر الـ DLL التجريبي وسكربتات التثبيت موجودة', () => {
+  const dir = path.join(root, 'win32', 'bidi-hook');
+  for (const f of ['bidi_hook.cpp', 'install.ps1', 'uninstall.ps1', 'README.md']) {
+    assert.ok(existsSync(path.join(dir, f)), `win32/bidi-hook/${f} غير موجود`);
+  }
+  const cpp = readFileSync(path.join(dir, 'bidi_hook.cpp'), 'utf8');
+  assert.match(cpp, /DllMain/, 'bidi_hook.cpp يجب أن يحوي DllMain');
+  assert.match(cpp, /ExtTextOutW/, 'bidi_hook.cpp يجب أن يhook ExtTextOutW');
+  assert.match(cpp, /conhost\.exe/, 'bidi_hook.cpp يجب أن يستهدف conhost فقط');
+  const install = readFileSync(path.join(dir, 'install.ps1'), 'utf8');
+  assert.match(install, /AppInit_DLLs/, 'install.ps1 يجب أن يسجل AppInit_DLLs');
+});
+
 test('main.js يمسك بملف ESM (type:module أو امتداد .mjs)', () => {
   const isEsm = pkg.type === 'module' || /main.*\.mjs/.test(pkg.main || '');
   const mainSrc = readFileSync(path.join(root, 'main.js'), 'utf8');
