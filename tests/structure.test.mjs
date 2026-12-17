@@ -47,6 +47,27 @@ test('main.js يحدد مجلد انطلاق الصدفة من المعاملا�
   assert.match(mainSrc, /cwd:\s*startDir/, 'الـ pty يجب أن ينطلق في startDir لا في homedir دائمًا');
 });
 
+test('core/delegation.js يعرّف CLSID صالح لتسجيل الترمنال الافتراضي', () => {
+  const p = path.join(root, 'core', 'delegation.js');
+  assert.ok(existsSync(p), 'core/delegation.js غير موجود');
+  const src = readFileSync(p, 'utf8');
+  const m = /TERMINAL_CLSID\s*=\s*'(\{[0-9A-Fa-f-]{36}\})'/.exec(src);
+  assert.ok(m, 'TERMINAL_CLSID يجب أن يكون GUID صالحًا بين قوسين');
+});
+
+test('main.js يدعم وضع الترمنال الافتراضي (resolveRunCommand)', () => {
+  const mainSrc = readFileSync(path.join(root, 'main.js'), 'utf8');
+  assert.match(mainSrc, /function resolveRunCommand\(/, 'main.js يجب أن يحوي resolveRunCommand');
+  assert.match(mainSrc, /spawn\(shell,\s*shellArgs/, 'الـ pty يجب أن يستقبل shellArgs (أمر conhost التفويضي)');
+});
+
+test('bin/araterm.js يدعم --set-default-terminal و --unset-default-terminal', () => {
+  const binSrc = readFileSync(path.join(root, pkg.bin.araterm), 'utf8');
+  assert.match(binSrc, /--set-default-terminal/, 'bin يجب أن يدعم --set-default-terminal');
+  assert.match(binSrc, /--unset-default-terminal/, 'bin يجب أن يدعم --unset-default-terminal');
+  assert.match(binSrc, /DelegationTerminal/, 'bin يجب أن يكتب DelegationTerminal في registry');
+});
+
 test('main.js يمسك بملف ESM (type:module أو امتداد .mjs)', () => {
   const isEsm = pkg.type === 'module' || /main.*\.mjs/.test(pkg.main || '');
   const mainSrc = readFileSync(path.join(root, 'main.js'), 'utf8');

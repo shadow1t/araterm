@@ -219,12 +219,32 @@ function resolveStartDir() {
   return os.homedir();
 }
 
+/**
+ * أمر التشغيل عند وضع "الترمنال الافتراضي للنظام" (Delegation):
+ * conhost يطلق araterm مع سطر أمر التطبيق الأصلي (مثل cmd.exe أو `agy ...`)،
+ * فنشغّل ذلك الأمر داخل الصدفة بدل الصدفة التفاعلية.
+ * يُرجع null إذا لم يوجد أمر (مجلد فقط أو تشغيل عادي).
+ */
+function resolveRunCommand() {
+  const args = process.defaultApp ? process.argv.slice(2) : process.argv.slice(1);
+  const rest = args.filter((a) => a && !a.startsWith('--'));
+  if (rest.length === 0) return null;
+  try {
+    if (fs.statSync(path.resolve(rest[0])).isDirectory()) return null;
+  } catch { /* ليس مجلدًا — قد يكون أمرًا */ }
+  return rest.join(' ');
+}
+
 function spawnShell() {
   const isWin = process.platform === 'win32';
   const shell = isWin
     ? process.env.COMSPEC || 'cmd.exe'
     : process.env.SHELL || '/bin/bash';
   const startDir = resolveStartDir();
+  const runCmd = resolveRunCommand();
+  const shellArgs = runCmd
+    ? (isWin ? ['/d', '/c', runCmd] : ['-c', runCmd])
+    : [];
   const env = {
     ...process.env,
     TERM: 'xterm-256color',
@@ -237,9 +257,9 @@ function spawnShell() {
     cols: COLS, rows: ROWS, scrollback: 5000,
     allowProposedApi: true,
   });
-  dbg(`spawn shell=${shell} cwd=${startDir} node=${process.version} electron=${process.versions.electron}`);
+  dbg(`spawn shell=${shell} args=${JSON.stringify(shellArgs)} cwd=${startDir} node=${process.version} electron=${process.versions.electron}`);
   try {
-    ptyProc = spawn(shell, [], {
+    ptyProc = spawn(shell, shellArgs, {
       name: 'xterm-256color',
       cols: COLS,
       rows: ROWS,

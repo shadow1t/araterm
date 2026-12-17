@@ -88,7 +88,8 @@ araterm D:\projects :: أو أي مجلد آخر
 ```
 
 أو ثبّت نسخة الويندوز (`Setup.exe` من [Releases](https://github.com/shadow1t/araterm/releases)):
-المثبت يضع اختصارًا في قائمة ابدأ، ويضيف `araterm` إلى PATH، ويضيف قائمة سياق "افتح في araterm هنا" بالزر الأيمن في أي مجلد.
+المثبت يضع اختصارًا في قائمة ابدأ، ويضيف `araterm` إلى PATH، ويضيف قائمة سياق "افتح في araterm هنا" بالزر الأيمن في أي مجلد،
+**ويسجله تيرمنال النظام الافتراضي** (ويندوز 11+) — أي نافذة cmd أو PowerShell أو أداة AI تفتح داخل araterm مباشرة.
 
 المتطلبات: Node.js ≥ 18 + ويندوز 10+ (ConPTY) أو macOS أو لينكس.
 في ويندوز قد يحتاج `node-pty` أدوات بناء Visual Studio Build Tools إن لم تنزل
@@ -106,8 +107,9 @@ araterm D:\projects :: أو أي مجلد آخر
 - [x] **أمر `araterm` من أي تيرمنال** — `npm link` يضع الأمر في PATH،
   والمثبت يضيف PATH + قائمة سياق "افتح في araterm هنا"؛
   والصدفة تفتح في المجلد الذي أُطلق منه الأمر
-- [ ] v1.0: **التيرمنال الافتراضي لويندوز 11** (تسجيل delegation كWezTerm) —
-  أي طرفية تفتحها من أي مكان تفتح داخل araterm
+- [x] v1.0: **التيرمنال الافتراضي لويندوز 11** — بعد التثبيت، أي cmd أو PowerShell
+  أو أي أداة AI (مثل `agy`) تفتح تلقائيًا داخل araterm عبر تسجيل conhost delegation —
+  دون كتابة أي أمر. من التطوير: `araterm --set-default-terminal` (و `--unset-default-terminal` للإلغاء)
 ## لماذا هذا المشروع؟
 
 لأن Windows Terminal لا يطبق BiDi حتى اليوم، وkitty كذلك، ومستخدم العربية
