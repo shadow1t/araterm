@@ -110,6 +110,7 @@ araterm D:\projects :: أو أي مجلد آخر
 - [x] v1.0: **التيرمنال الافتراضي لويندوز 11** — بعد التثبيت، أي cmd أو PowerShell
   أو أي أداة AI (مثل `agy`) تفتح تلقائيًا داخل araterm عبر تسجيل conhost delegation —
   دون كتابة أي أمر. من التطوير: `araterm --set-default-terminal` (و `--unset-default-terminal` للإلغاء)
+  وعلى لينكس يسجله كتيرمنال افتراضي عبر GNOME gsettings أو xdg-terminal-exec
 ## لماذا هذا المشروع؟
 
 لأن Windows Terminal لا يطبق BiDi حتى اليوم، وkitty كذلك، ومستخدم العربية

@@ -66,6 +66,8 @@ test('bin/araterm.js يدعم --set-default-terminal و --unset-default-terminal
   assert.match(binSrc, /--set-default-terminal/, 'bin يجب أن يدعم --set-default-terminal');
   assert.match(binSrc, /--unset-default-terminal/, 'bin يجب أن يدعم --unset-default-terminal');
   assert.match(binSrc, /DelegationTerminal/, 'bin يجب أن يكتب DelegationTerminal في registry');
+  assert.match(binSrc, /setDefaultTerminalLinux/, 'bin يجب أن يدعم تسجيل الترمنال الافتراضي على لينكس');
+  assert.match(binSrc, /xdg-terminal-exec/, 'bin يجب أن يكتب xdg-terminal-exec على لينكس');
 });
 
 test('main.js يمسك بملف ESM (type:module أو امتداد .mjs)', () => {
